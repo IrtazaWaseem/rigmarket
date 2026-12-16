@@ -1,0 +1,8 @@
+﻿:root {
+  --rm-bg: #f8f9fa;
+}
+
+body {
+  background-color: var(--rm-bg);
+  min-height: 100vh;
+}
