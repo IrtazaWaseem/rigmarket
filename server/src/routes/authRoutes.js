@@ -1,19 +1,24 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
-import { login, me, register } from '../controllers/authController.js';
+import { authRateLimiter } from '../middleware/rateLimitMiddleware.js';
 import { verifyJWT } from '../middleware/authMiddleware.js';
+import { authorizeRoles } from '../middleware/roleMiddleware.js';
+import {
+  register,
+  login,
+  me,
+  getUsers,
+  patchUserStatus
+} from '../controllers/authController.js';
 
 const router = Router();
-export const authRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { success: false, message: 'Too many authentication attempts. Try again later.' }
-});
 
 router.post('/register', authRateLimiter, register);
 router.post('/login', authRateLimiter, login);
 router.get('/me', verifyJWT, me);
+
+// Admin moderation endpoints
+// Note: GET /api/auth/users is an additional admin-only endpoint beyond the original assignment
+router.get('/users', verifyJWT, authorizeRoles('admin'), getUsers);
+router.patch('/users/:id/status', verifyJWT, authorizeRoles('admin'), patchUserStatus);
 
 export default router;

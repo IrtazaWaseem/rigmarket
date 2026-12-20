@@ -1,14 +1,15 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 import {
-  createListing,
-  getListingById,
   searchListings,
-  softDeleteListing,
-  updateListing
+  getListingById,
+  createListing,
+  updateListing,
+  softDeleteListing
 } from '../services/listingService.js';
 
 export const getListings = asyncHandler(async (req, res) => {
-  res.status(200).json(await searchListings(req.query));
+  const result = await searchListings(req.query);
+  res.status(200).json(result);
 });
 
 export const getListing = asyncHandler(async (req, res) => {
@@ -27,5 +28,6 @@ export const putListing = asyncHandler(async (req, res) => {
 });
 
 export const deleteListing = asyncHandler(async (req, res) => {
-  res.status(200).json(await softDeleteListing(req.listing));
+  const result = await softDeleteListing(req.listing);
+  res.status(200).json(result);
 });

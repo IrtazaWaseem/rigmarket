@@ -1,4 +1,19 @@
+const toStringArray = (value) => {
+  if (!Array.isArray(value)) {
+    return value ? [String(value)] : [];
+  }
+  return value.map((item) => String(item));
+};
+
 export const normalizeError = (err) => {
+  if (!err || typeof err !== 'object') {
+    return {
+      statusCode: 500,
+      message: 'Internal server error',
+      errors: []
+    };
+  }
+
   // Malformed JSON body from express.json()
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return {
@@ -14,6 +29,23 @@ export const normalizeError = (err) => {
       statusCode: 413,
       message: 'Request payload too large',
       errors: ['Request body exceeds the 100kb limit']
+    };
+  }
+
+  // Defensive fallback for unmapped JWT verification errors
+  if (err.name === 'TokenExpiredError') {
+    return {
+      statusCode: 401,
+      message: 'Authentication token has expired',
+      errors: []
+    };
+  }
+
+  if (err.name === 'JsonWebTokenError') {
+    return {
+      statusCode: 401,
+      message: 'Invalid authentication token',
+      errors: []
     };
   }
 
@@ -47,16 +79,16 @@ export const normalizeError = (err) => {
     };
   }
 
-  // Custom operational errors (AppError)
-  if (err.isOperational && err.statusCode) {
+  // Custom operational errors (AppError / CompatibilityInputError)
+  if (err.isOperational && Number.isInteger(err.statusCode)) {
     return {
       statusCode: err.statusCode,
       message: err.message || 'Request failed',
-      errors: Array.isArray(err.errors) ? err.errors : []
+      errors: toStringArray(err.errors)
     };
   }
 
-  // Fallback for unexpected / non-operational errors
+  // Fallback for unexpected / non-operational exceptions (never leak stack or internals)
   return {
     statusCode: 500,
     message: 'Internal server error',

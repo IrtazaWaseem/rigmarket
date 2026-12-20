@@ -1,8 +1,272 @@
 ﻿:root {
-  --rm-bg: #f8f9fa;
+  --rm-bg: #f4f6f8;
+  --rm-surface: #ffffff;
+  --rm-ink: #0f172a;
+  --rm-nav-bg: #0b0f17;
+  --rm-border: #e2e8f0;
+  --rm-accent: #2563eb;
 }
 
 body {
   background-color: var(--rm-bg);
+  color: var(--rm-ink);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    sans-serif;
   min-height: 100vh;
+}
+
+/* Navbar & Brand */
+.rm-navbar {
+  background-color: var(--rm-nav-bg);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+.rm-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.375rem;
+  background-color: #ffffff;
+  color: var(--rm-nav-bg);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* Layout & Cards */
+.rm-container-narrow {
+  max-width: 780px;
+}
+
+.rm-auth-wrapper {
+  max-width: 460px;
+}
+
+.rm-auth-wrapper-wide {
+  max-width: 580px;
+}
+
+.rm-card {
+  background-color: var(--rm-surface);
+  border: 1px solid var(--rm-border);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.rm-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #64748b;
+}
+
+.rm-fullpage-loader {
+  min-height: 55vh;
+}
+
+/* Auth Role Selector */
+.rm-role-card {
+  cursor: pointer;
+  background-color: #f8fafc;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.rm-role-card-active {
+  border-color: var(--rm-ink) !important;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 1px var(--rm-ink);
+}
+
+/* Status Badges */
+.rm-status-badge {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  padding: 0.35em 0.65em;
+}
+
+.rm-badge-dark {
+  background-color: #0f172a;
+  color: #ffffff;
+}
+
+.rm-badge-blue {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.rm-badge-green {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.rm-badge-amber {
+  background-color: #fef3c7;
+  color: #b45309;
+}
+
+.rm-badge-red {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+.rm-badge-slate {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+/* Marketplace Components */
+.rm-category-pill {
+  border-radius: 999px;
+  padding-inline: 0.9rem;
+  font-weight: 500;
+}
+
+.rm-listing-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.rm-listing-card:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+.rm-listing-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rm-category-tag {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+}
+
+.rm-condition-tag {
+  background-color: #eef2ff;
+  color: #3730a3;
+  font-weight: 600;
+  font-size: 0.72rem;
+}
+
+.rm-spec-chip {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #334155;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.375rem;
+  padding: 0.15rem 0.45rem;
+}
+
+.rm-description-text {
+  white-space: pre-line;
+  line-height: 1.65;
+  color: #334155;
+}
+
+@media (min-width: 992px) {
+  .rm-filters-panel {
+    position: sticky;
+    top: 4.75rem;
+  }
+}
+
+/* PC Build Assembler */
+.rm-slot-card {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rm-slot-card-filled {
+  border-color: #94a3b8;
+}
+
+.rm-slot-category-badge {
+  background-color: #0f172a;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.35em 0.65em;
+}
+
+.rm-report-banner-success {
+  background-color: #f0fdf4;
+  border-color: #86efac !important;
+  color: #14532d;
+}
+
+.rm-report-banner-warning {
+  background-color: #fffbeb;
+  border-color: #fcd34d !important;
+  color: #78350f;
+}
+
+.rm-report-banner-danger {
+  background-color: #fef2f2;
+  border-color: #fca5a5 !important;
+  color: #7f1d1d;
+}
+
+.rm-metric-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.rm-power-progress {
+  height: 0.55rem;
+  background-color: #e2e8f0;
+  border-radius: 999px;
+}
+
+/* Part Picker Modal */
+.rm-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  background-color: rgba(15, 23, 42, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.rm-modal-dialog {
+  width: 100%;
+  max-width: 760px;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rm-modal-body {
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+@media (min-width: 992px) {
+  .rm-builder-sidebar {
+    position: sticky;
+    top: 4.75rem;
+  }
+}
+/* Accepted Offer Contact Reveal */
+.rm-accepted-contact {
+  background-color: #f0fdf4;
+  border-color: #86efac !important;
 }

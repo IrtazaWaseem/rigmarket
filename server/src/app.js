@@ -5,9 +5,10 @@ import { getDBStatus } from './config/db.js';
 import { centralErrorHandler } from './middleware/errorMiddleware.js';
 import { notFoundHandler } from './middleware/notFoundMiddleware.js';
 import { requestLogger } from './middleware/requestLogger.js';
-import buildRoutes from './routes/buildRoutes.js';
 import authRoutes from './routes/authRoutes.js';
+import buildRoutes from './routes/buildRoutes.js';
 import listingRoutes from './routes/listingRoutes.js';
+import offerRoutes from './routes/offerRoutes.js';
 import { AppError } from './utils/AppError.js';
 
 export const createApp = ({ registerExtraRoutes } = {}) => {
@@ -55,15 +56,21 @@ export const createApp = ({ registerExtraRoutes } = {}) => {
     if (typeof registerExtraRoutes === 'function') {
         registerExtraRoutes(app);
     }
+
     // Domain routers
     app.use('/api/auth', authRoutes);
     app.use('/api/listings', listingRoutes);
     app.use('/api/builds', buildRoutes);
+    app.use('/api/auth', authRoutes);
+    app.use('/api/listings', listingRoutes);
+    app.use('/api/builds', buildRoutes);
+    app.use('/api/offers', offerRoutes);
+
     // 6. 404 handler for unmatched routes
     app.use(notFoundHandler);
+
     // 7. Centralized error handler (must be registered last)
     app.use(centralErrorHandler);
-
 
     return app;
 };
