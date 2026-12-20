@@ -1,0 +1,409 @@
+{
+  "info": {
+    "name": "RigMarket API Verification Suite",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end API tests for RigMarket Auth, Listings, Builds, Offers, and Admin Moderation."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "sellerToken", "value": "" },
+    { "key": "buyer1Token", "value": "" },
+    { "key": "buyer2Token", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "buyer1Id", "value": "" },
+    { "key": "cpuId", "value": "" },
+    { "key": "moboId", "value": "" },
+    { "key": "offer1Id", "value": "" },
+    { "key": "offer2Id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK health', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('status ok', () => pm.expect(json.status).to.eql('ok'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Register Seller",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\":\"Postman Seller\",\"email\":\"pm.seller@rigmarket.pk\",\"password\":\"Password123\",\"role\":\"seller\",\"phone\":\"0300-1110001\",\"city\":\"Islamabad\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('no passwordHash leaked', () => pm.expect(json.user.passwordHash).to.be.undefined);",
+              "pm.collectionVariables.set('sellerToken', json.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Register Buyer 1",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\":\"Postman Buyer One\",\"email\":\"pm.buyer1@rigmarket.pk\",\"password\":\"Password123\",\"role\":\"buyer\",\"phone\":\"0300-2220002\",\"city\":\"Islamabad\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('buyer1Token', json.token);",
+              "pm.collectionVariables.set('buyer1Id', json.user._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Register Buyer 2",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"fullName\":\"Postman Buyer Two\",\"email\":\"pm.buyer2@rigmarket.pk\",\"password\":\"Password123\",\"role\":\"buyer\",\"phone\":\"0300-3330003\",\"city\":\"Rawalpindi\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('buyer2Token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Seller Creates CPU Listing",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{sellerToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/listings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"AMD Ryzen 7 7700\",\"category\":\"CPU\",\"brand\":\"AMD\",\"condition\":\"Used - Good\",\"price\":68000,\"description\":\"Clean AM5 processor.\",\"specs\":{\"socket\":\"AM5\",\"tdpWatts\":65,\"performanceScore\":84}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('cpuId', pm.response.json().listing._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Seller Self-Offer Blocked (403)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{sellerToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/offers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"listingId\":\"{{cpuId}}\",\"offeredPrice\":60000}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('403 Forbidden on self-offer', () => pm.response.to.have.status(403));",
+              "pm.test('error contract', () => pm.expect(pm.response.json().success).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Buyer 1 Submits Offer (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{buyer1Token}}" }
+        ],
+        "url": "{{baseUrl}}/api/offers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"listingId\":\"{{cpuId}}\",\"offeredPrice\":62000,\"message\":\"Pickup in Islamabad\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const offer = pm.response.json().offer;",
+              "pm.test('phone hidden while pending', () => pm.expect(offer.sellerId.phone).to.be.undefined);",
+              "pm.collectionVariables.set('offer1Id', offer._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Buyer 1 Duplicate Pending Offer Blocked (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{buyer1Token}}" }
+        ],
+        "url": "{{baseUrl}}/api/offers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"listingId\":\"{{cpuId}}\",\"offeredPrice\":63000}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('409 Conflict on duplicate pending offer', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Buyer 2 Submits Competing Offer (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{buyer2Token}}" }
+        ],
+        "url": "{{baseUrl}}/api/offers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"listingId\":\"{{cpuId}}\",\"offeredPrice\":65000,\"message\":\"Cash today\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('offer2Id', pm.response.json().offer._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Seller Accepts Offer 2 (Reserves Listing, Rejects Offer 1, Reveals Phones)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{sellerToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/offers/{{offer2Id}}/respond",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\":\"accept\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "pm.test('offer accepted', () => pm.expect(json.offer.status).to.eql('accepted'));",
+              "pm.test('listing reserved', () => pm.expect(json.updatedListing.status).to.eql('reserved'));",
+              "pm.test('seller & buyer phones revealed', () => {",
+              "  pm.expect(json.offer.sellerId.phone).to.eql('0300-1110001');",
+              "  pm.expect(json.offer.buyerId.phone).to.eql('0300-3330003');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Buyer 1 Sees Competing Offer Auto-Rejected (Phone Still Hidden)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{buyer1Token}}" }],
+        "url": "{{baseUrl}}/api/offers/sent?status=rejected"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const offers = pm.response.json().offers;",
+              "pm.test('competing offer rejected', () => pm.expect(offers.length).to.be.above(0));",
+              "pm.test('seller phone hidden on rejected offer', () => pm.expect(offers[0].sellerId.phone).to.be.undefined);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Admin Login (Requires Seeded Admin)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@rigmarket.pk\",\"password\":\"AdminPass123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK (after admin is seeded)', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('adminToken', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Admin Lists Users (Additional Endpoint)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+        "url": "{{baseUrl}}/api/auth/users?page=1&limit=10"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('paginated users without passwordHash', () => {",
+              "  const json = pm.response.json();",
+              "  pm.expect(json.users[0].passwordHash).to.be.undefined;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Admin Deactivates Buyer 1",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/auth/users/{{buyer1Id}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"isActive\":false}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('isActive set to false', () => pm.expect(pm.response.json().user.isActive).to.eql(false));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Deactivated Buyer Blocked on /me (401)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{buyer1Token}}" }],
+        "url": "{{baseUrl}}/api/auth/me"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('401 Unauthorized for inactive user', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Admin Moderates Listing to Removed (200)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+        ],
+        "url": "{{baseUrl}}/api/listings/{{cpuId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"removed\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('listing removed by admin', () => pm.expect(pm.response.json().listing.status).to.eql('removed'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
