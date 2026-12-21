@@ -52,7 +52,13 @@ const offerSchema = new mongoose.Schema(
   }
 );
 
-offerSchema.index({ listingId: 1, status: 1 });
+offerSchema.index(
+  { listingId: 1, buyerId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: 'pending' }
+  }
+);
 
 const Offer = mongoose.model('Offer', offerSchema);
 

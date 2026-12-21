@@ -1,21 +1,21 @@
-import { asyncHandler } from '../utils/asyncHandler.js';
 import {
-  validateBuildListings,
   createSavedBuild,
-  getUserBuilds,
+  deleteSavedBuild,
   getSavedBuildById,
-  deleteSavedBuild
+  getUserBuilds,
+  validateBuildListings
 } from '../services/buildService.js';
+import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const validateBuild = asyncHandler(async (req, res) => {
-  const { listingIds } = req.body;
+  const { listingIds } = req.body || {};
   const result = await validateBuildListings(listingIds);
 
   res.status(200).json(result);
 });
 
 export const createBuild = asyncHandler(async (req, res) => {
-  const { buildName, listingIds } = req.body;
+  const { buildName, listingIds } = req.body || {};
   const savedBuild = await createSavedBuild({
     userId: req.user.id,
     buildName,

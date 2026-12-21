@@ -8,7 +8,7 @@ import {
 } from '../services/offerService.js';
 
 export const createOffer = asyncHandler(async (req, res) => {
-  const { listingId, offeredPrice, message } = req.body;
+  const { listingId, offeredPrice, message } = req.body || {};
   const offer = await submitOffer({
     buyerId: req.user.id,
     listingId,
@@ -30,7 +30,7 @@ export const listReceivedOffers = asyncHandler(async (req, res) => {
 });
 
 export const respondOffer = asyncHandler(async (req, res) => {
-  const { action } = req.body;
+  const { action } = req.body || {};
   const result = await respondToOffer({
     offerId: req.params.id,
     sellerId: req.user.id,

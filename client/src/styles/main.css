@@ -37,6 +37,16 @@ body {
   letter-spacing: -0.03em;
 }
 
+.rm-nav-actions {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (min-width: 992px) {
+  .rm-nav-actions {
+    border-top: 0;
+  }
+}
+
 /* Layout & Cards */
 .rm-container-narrow {
   max-width: 780px;
@@ -265,6 +275,7 @@ body {
     top: 4.75rem;
   }
 }
+
 /* Accepted Offer Contact Reveal */
 .rm-accepted-contact {
   background-color: #f0fdf4;

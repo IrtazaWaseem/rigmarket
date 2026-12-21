@@ -99,14 +99,25 @@ export const submitOffer = async ({ buyerId, listingId, offeredPrice, message = 
     );
   }
 
-  const created = await Offer.create({
-    listingId: listing._id,
-    buyerId,
-    sellerId: listing.sellerId,
-    offeredPrice,
-    message: trimmedMessage,
-    status: 'pending'
-  });
+  let created;
+  try {
+    created = await Offer.create({
+      listingId: listing._id,
+      buyerId,
+      sellerId: listing.sellerId,
+      offeredPrice,
+      message: trimmedMessage,
+      status: 'pending'
+    });
+  } catch (err) {
+    if (err.code === 11000) {
+      throw new AppError(
+        'You already have an active pending offer on this listing',
+        409
+      );
+    }
+    throw err;
+  }
 
   const populated = await populateOfferQuery(Offer.findById(created._id));
   return formatOfferContacts(populated);

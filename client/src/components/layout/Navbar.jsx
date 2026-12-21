@@ -76,7 +76,7 @@ export default function Navbar() {
             )}
           </ul>
 
-          <div className="d-flex flex-column flex-lg-row align-items-lg-center gap-2 gap-lg-3 pt-2 pt-lg-0 border-top border-secondary border-opacity-25 border-lg-0">
+          <div className="d-flex flex-column flex-lg-row align-items-lg-center gap-2 gap-lg-3 pt-2 pt-lg-0 rm-nav-actions">
             {isAuthenticated ? (
               <>
                 <div className="d-flex align-items-center gap-2 text-white">

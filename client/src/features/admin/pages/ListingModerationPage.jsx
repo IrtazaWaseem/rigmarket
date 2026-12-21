@@ -86,7 +86,12 @@ export default function ListingModerationPage() {
       await moderateListingStatusRequest(listing._id, 'removed');
       setNotice(`Listing "${listing.title}" marked as removed.`);
       setConfirmRemoveId(null);
-      await loadListings(debouncedFilters, page);
+
+      if (result.listings.length === 1 && page > 1) {
+        setPage((prev) => prev - 1);
+      } else {
+        await loadListings(debouncedFilters, page);
+      }
     } catch (err) {
       setErrorState(extractApiError(err, 'Unable to moderate listing.'));
     } finally {

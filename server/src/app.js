@@ -61,9 +61,6 @@ export const createApp = ({ registerExtraRoutes } = {}) => {
     app.use('/api/auth', authRoutes);
     app.use('/api/listings', listingRoutes);
     app.use('/api/builds', buildRoutes);
-    app.use('/api/auth', authRoutes);
-    app.use('/api/listings', listingRoutes);
-    app.use('/api/builds', buildRoutes);
     app.use('/api/offers', offerRoutes);
 
     // 6. 404 handler for unmatched routes

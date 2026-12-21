@@ -54,9 +54,12 @@ export function AuthProvider({ children }) {
           setUser(data.user);
           setToken(existingToken);
         }
-      } catch {
+      } catch (err) {
         if (isMounted) {
-          clearSession('Your previous session expired or is no longer valid.');
+          const status = err?.response?.status;
+          if (status === 401 || status === 404) {
+            clearSession('Your previous session expired or is no longer valid.');
+          }
         }
       } finally {
         if (isMounted) {
