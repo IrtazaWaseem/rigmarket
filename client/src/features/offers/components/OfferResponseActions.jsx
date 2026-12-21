@@ -14,6 +14,18 @@ export default function OfferResponseActions({
     return null;
   }
 
+  // Do not render interactive controls when rendered inside read-only summary cards
+  if (mode === 'sent' && typeof onWithdraw !== 'function') {
+    return null;
+  }
+  if (
+    mode === 'received' &&
+    typeof onAccept !== 'function' &&
+    typeof onReject !== 'function'
+  ) {
+    return null;
+  }
+
   const executeConfirmed = async () => {
     const action = pendingAction;
     setPendingAction(null);
@@ -79,22 +91,26 @@ export default function OfferResponseActions({
 
   return (
     <div className="mt-3 pt-3 border-top d-flex flex-wrap justify-content-end gap-2">
-      <button
-        type="button"
-        className="btn btn-outline-danger btn-sm px-3"
-        onClick={() => setPendingAction('reject')}
-        disabled={isBusy}
-      >
-        Reject
-      </button>
-      <button
-        type="button"
-        className="btn btn-dark btn-sm px-3 fw-medium"
-        onClick={() => setPendingAction('accept')}
-        disabled={isBusy}
-      >
-        Accept Offer
-      </button>
+      {typeof onReject === 'function' && (
+        <button
+          type="button"
+          className="btn btn-outline-danger btn-sm px-3"
+          onClick={() => setPendingAction('reject')}
+          disabled={isBusy}
+        >
+          Reject
+        </button>
+      )}
+      {typeof onAccept === 'function' && (
+        <button
+          type="button"
+          className="btn btn-dark btn-sm px-3 fw-medium"
+          onClick={() => setPendingAction('accept')}
+          disabled={isBusy}
+        >
+          Accept Offer
+        </button>
+      )}
     </div>
   );
 }
