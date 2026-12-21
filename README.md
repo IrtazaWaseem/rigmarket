@@ -396,5 +396,5 @@ A ready-to-import Postman collection is also included at `server/postman/RigMark
 | Team Member | Primary Responsibilities |
 | :--- | :--- |
 | **Muhammad Irtaza Waseem (`FA24-BAI-038`)** | System architecture, Express foundation & security middleware, Mongoose schemas, Compatibility Engine & Saved Builds API, React PC Build Assembler, Offers/Admin integration, seed & E2E test suites |
-| **Team Member 2 (`[Name — Reg #]`)** | Authentication & RBAC APIs (`authRoutes`, `authService`, JWT/bcrypt), Marketplace Listing CRUD & multi-parameter search/city filtering, React Auth & Marketplace UI |
-| **Team Member 3 (`[Name — Reg #]`)** | Offer negotiation lifecycle & concurrency handling, Admin moderation APIs & UI (`UserManagementPage`, `ListingModerationPage`), Postman collection & end-to-end QA testing |
+| **Syed Ali Tallaeem (`FA24-BAI-050`)** | Authentication & RBAC APIs (`authRoutes`, `authService`, JWT/bcrypt), Marketplace Listing CRUD & multi-parameter search/city filtering, React Auth & Marketplace UI |
+| **Faisal Nawaz (`FA24-BAI-014`)** | Offer negotiation lifecycle & concurrency handling, Admin moderation APIs & UI (`UserManagementPage`, `ListingModerationPage`), Postman collection & end-to-end QA testing |
