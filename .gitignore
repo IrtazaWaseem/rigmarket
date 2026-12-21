@@ -5,7 +5,8 @@ node_modules/
 .env
 .env.local
 .env.*.local
-
+.env.test
+*.local.md
 # Production builds
 client/dist/
 dist/
