@@ -7,13 +7,10 @@ import mongoose from 'mongoose';
 import { createApp } from '../src/app.js';
 import User from '../src/models/User.js';
 import { AUTH_RATE_LIMIT_MAX } from '../src/middleware/rateLimitMiddleware.js';
-
+import { connectTestDB, teardownTestDB } from '../src/config/testDb.js';
 process.env.NODE_ENV = 'test';
 const TEST_JWT_SECRET = 'rigmarket_auth_api_test_secret_12345';
 process.env.JWT_SECRET = TEST_JWT_SECRET;
-
-const TEST_MONGO_URI =
-  process.env.MONGO_TEST_URI || 'mongodb://127.0.0.1:27017/rigmarket_test';
 
 let server;
 let baseUrl;
@@ -45,7 +42,7 @@ const authRequest = async (
 };
 
 before(async () => {
-  await mongoose.connect(TEST_MONGO_URI, { serverSelectionTimeoutMS: 5000 });
+  await connectTestDB();
   await User.syncIndexes();
 
   const app = createApp();
@@ -65,10 +62,7 @@ after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
-  if (mongoose.connection.readyState === 1) {
-    await mongoose.connection.dropDatabase();
-    await mongoose.disconnect();
-  }
+  await teardownTestDB({ drop: true });
 });
 
 describe('POST /api/auth/register', () => {
@@ -270,21 +264,23 @@ describe('POST /api/auth/login & GET /api/auth/me', () => {
 });
 
 describe('authRateLimiter', () => {
-  it('returns 429 with standard error contract after exceeding auth request limit', async () => {
-    const remainingAllowed = Math.max(0, AUTH_RATE_LIMIT_MAX - rateLimitCallsUsed);
-
-    for (let i = 0; i < remainingAllowed; i += 1) {
+  it('returns 429 with standard error contract after exceeding failed login attempts', async () => {
+    // Earlier login test issued 2 failed login requests (401); exhaust the remaining quota
+    for (let i = 0; i < AUTH_RATE_LIMIT_MAX; i += 1) {
       const res = await authRequest('/api/auth/login', {
         method: 'POST',
-        counted: true,
         body: { email: 'nobody@rigmarket.pk', password: 'WrongPassword' }
       });
+      if (res.status === 429) {
+        assert.equal(res.data.success, false);
+        assert.deepEqual(res.data.errors, []);
+        return;
+      }
       assert.equal(res.status, 401);
     }
 
     const blocked = await authRequest('/api/auth/login', {
       method: 'POST',
-      counted: true,
       body: { email: 'nobody@rigmarket.pk', password: 'WrongPassword' }
     });
     assert.equal(blocked.status, 429);

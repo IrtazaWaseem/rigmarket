@@ -10,6 +10,7 @@ export const createAuthRateLimiter = ({
   rateLimit({
     windowMs,
     limit,
+    skipSuccessfulRequests: true,
     standardHeaders: 'draft-7',
     legacyHeaders: false,
     handler: (req, res) => {

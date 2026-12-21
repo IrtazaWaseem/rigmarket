@@ -7,13 +7,11 @@ import { createApp } from '../src/app.js';
 import User from '../src/models/User.js';
 import Listing from '../src/models/Listing.js';
 import SavedBuild from '../src/models/SavedBuild.js';
-
+import { connectTestDB, teardownTestDB } from '../src/config/testDb.js';
 process.env.NODE_ENV = 'test';
 const TEST_JWT_SECRET = 'rigmarket_build_api_test_secret_12345';
 process.env.JWT_SECRET = TEST_JWT_SECRET;
 
-const TEST_MONGO_URI =
-  process.env.MONGO_TEST_URI || 'mongodb://127.0.0.1:27017/rigmarket_test';
 
 let server;
 let baseUrl;
@@ -59,7 +57,7 @@ const jsonRequest = async (path, { method = 'GET', token, body } = {}) => {
 };
 
 before(async () => {
-  await mongoose.connect(TEST_MONGO_URI, { serverSelectionTimeoutMS: 5000 });
+  await connectTestDB();
   const app = createApp();
 
   await new Promise((resolve) => {
@@ -241,10 +239,7 @@ after(async () => {
   if (server) {
     await new Promise((resolve) => server.close(resolve));
   }
-  if (mongoose.connection.readyState === 1) {
-    await mongoose.connection.dropDatabase();
-    await mongoose.disconnect();
-  }
+  await teardownTestDB({ drop: true });
 });
 
 describe('POST /api/builds/validate', () => {

@@ -47,6 +47,14 @@ process.on('uncaughtException', (error) => {
 });
 
 const startServer = async () => {
+  const jwtSecret = process.env.JWT_SECRET?.trim() || '';
+  if (jwtSecret.length < 16 || jwtSecret.startsWith('replace_with')) {
+    console.error(
+      'Startup aborted: JWT_SECRET is missing, shorter than 16 characters, or still uses the example placeholder.'
+    );
+    process.exit(1);
+  }
+
   try {
     await connectDB();
     httpServer = app.listen(PORT, () => {

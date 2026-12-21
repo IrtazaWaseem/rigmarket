@@ -6,16 +6,10 @@ import User from '../src/models/User.js';
 import Listing from '../src/models/Listing.js';
 import SavedBuild from '../src/models/SavedBuild.js';
 import Offer from '../src/models/Offer.js';
-
-const getTestMongoUri = () => {
-  if (process.env.MONGO_TEST_URI) {
-    return process.env.MONGO_TEST_URI;
-  }
-  return 'mongodb://127.0.0.1:27017/rigmarket_test';
-};
+import { connectTestDB, teardownTestDB } from '../src/config/testDb.js';
 
 before(async () => {
-  await mongoose.connect(getTestMongoUri(), { serverSelectionTimeoutMS: 5000 });
+  await connectTestDB();
   await Promise.all([
     User.syncIndexes(),
     Listing.syncIndexes(),
@@ -34,10 +28,7 @@ beforeEach(async () => {
 });
 
 after(async () => {
-  if (mongoose.connection.readyState === 1) {
-    await mongoose.connection.dropDatabase();
-    await mongoose.disconnect();
-  }
+  await teardownTestDB({ drop: true });
 });
 
 describe('Collection names & indexes', () => {

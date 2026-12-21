@@ -168,7 +168,7 @@ export default function ListingForm({
       specs: buildCategorySpecsPayload(formData.category, formData.specs)
     };
 
-    if (mode === 'edit') {
+    if (mode === 'edit' && formData.status !== initialListing?.status) {
       payload.status = formData.status;
     }
 

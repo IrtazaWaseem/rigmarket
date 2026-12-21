@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { authRateLimiter } from '../middleware/rateLimitMiddleware.js';
+import { createAuthRateLimiter } from '../middleware/rateLimitMiddleware.js';
 import { verifyJWT } from '../middleware/authMiddleware.js';
 import { authorizeRoles } from '../middleware/roleMiddleware.js';
 import {
@@ -12,8 +12,11 @@ import {
 
 const router = Router();
 
-router.post('/register', authRateLimiter, register);
-router.post('/login', authRateLimiter, login);
+const registerRateLimiter = createAuthRateLimiter();
+const loginRateLimiter = createAuthRateLimiter();
+
+router.post('/register', registerRateLimiter, register);
+router.post('/login', loginRateLimiter, login);
 router.get('/me', verifyJWT, me);
 
 // Admin moderation endpoints

@@ -237,12 +237,15 @@ export const updateUserActiveStatus = async ({
     throw new AppError('isActive must be a boolean value', 400);
   }
 
-  if (targetUserId.trim() === actingAdminId && isActive === false) {
+  const normalizedTargetId = targetUserId.trim().toLowerCase();
+  const normalizedAdminId = String(actingAdminId).trim().toLowerCase();
+
+  if (normalizedTargetId === normalizedAdminId && isActive === false) {
     throw new AppError('Admins cannot deactivate their own account', 400);
   }
 
   const updated = await User.findByIdAndUpdate(
-    targetUserId.trim(),
+    normalizedTargetId,
     { $set: { isActive } },
     { new: true, runValidators: true }
   );

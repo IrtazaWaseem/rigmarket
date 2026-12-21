@@ -14,10 +14,10 @@ RigMarket brings together a structured used-hardware marketplace, a deterministi
 
 ## 2. University Project Context
 
-* **Course:** CSC336 — Web Technologies
-* **Institution:** COMSATS University Islamabad
-* **Program / Section:** BS Artificial Intelligence (BAI-5A)
-* **Architecture:** MERN Stack (MongoDB, Express.js, React.js, Node.js) with layered REST API design and role-based access control
+- **Course:** CSC336 — Web Technologies
+- **Institution:** COMSATS University Islamabad
+- **Program / Section:** BS Artificial Intelligence (BAI-5A)
+- **Architecture:** MERN Stack (MongoDB, Express.js, React.js, Node.js) with layered REST API design and role-based access control
 
 ---
 
@@ -37,20 +37,20 @@ RigMarket solves these issues by enforcing structured category-aware hardware sp
 ## 4. Main Features
 
 ### Implemented Features
-* **User Authentication & Session Persistence:** Registration (`buyer` or `seller`), login, bcrypt password hashing, JWT verification against live database account status, and automatic session restoration via `GET /api/auth/me`.
-* **Hardware Marketplace & Multi-Parameter Search:** Browse, search, and paginate available listings across 6 categories (`CPU`, `GPU`, `Motherboard`, `RAM`, `PSU`, `Storage`) with keyword, category, condition, price range, socket, memory type, and seller-city filtering.
-* **Seller Listing Management:** Category-aware specification forms, full CRUD, ownership enforcement (with admin override), and soft deletion (`status: 'removed'`).
-* **PC Build Assembler & Compatibility Engine:** 6-slot interactive builder allowing both compatible and intentionally incompatible selections (to demonstrate conflict detection), real-time backend validation (`POST /api/builds/validate`), wattage and PSU headroom analysis, bottleneck classification, `sessionStorage` draft persistence, and authenticated build snapshots (`POST /api/builds`, `GET /api/builds/my`, `GET /api/builds/:id`, `DELETE /api/builds/:id`).
-* **Offer & Negotiation Workflow:** Buyers submit PKR offers on available listings, withdraw pending offers, and view unlocked seller contact details upon acceptance. Sellers review received offers, reject bids, or accept an offer—atomically reserving the listing (`status: 'reserved'`) and automatically rejecting all competing pending offers on that listing.
-* **Admin Moderation Console:** Paginated user discovery (`GET /api/auth/users`), account activation/deactivation with self-lockout protection (`PATCH /api/auth/users/:id/status`), and fraudulent listing removal (`PUT /api/listings/:id`).
-* **Security & Operational Hardening:** Helmet security headers, strict `CLIENT_URL` CORS allowlist, `100kb` JSON body cap, authentication rate limiting (`20` requests / `15` min), centralized error normalization, atomic partial unique index for duplicate pending offers, and isolated test database safety guards.
+- **User Authentication & Session Persistence:** Registration (`buyer` or `seller`), login, bcrypt password hashing, JWT verification against live database account status, and automatic session restoration via `GET /api/auth/me`.
+- **Hardware Marketplace & Multi-Parameter Search:** Browse, search, and paginate available listings across 6 categories (`CPU`, `GPU`, `Motherboard`, `RAM`, `PSU`, `Storage`) with keyword, category, condition, price range, socket, memory type, and seller-city filtering.
+- **Seller Listing Management:** Category-aware specification forms, full CRUD, ownership enforcement (with admin override), status transition guards, and soft deletion (`status: 'removed'`).
+- **PC Build Assembler & Compatibility Engine:** 6-slot interactive builder allowing both compatible and intentionally incompatible selections (to demonstrate conflict detection), real-time backend validation (`POST /api/builds/validate`), wattage and PSU headroom analysis, bottleneck classification, `sessionStorage` draft persistence, and authenticated build snapshots (`POST /api/builds`, `GET /api/builds/my`, `GET /api/builds/:id`, `DELETE /api/builds/:id`).
+- **Offer & Negotiation Workflow:** Buyers submit PKR offers on available listings, withdraw pending offers, and view unlocked seller contact details upon acceptance. Sellers review received offers, reject bids, or accept an offer—atomically reserving the listing (`status: 'reserved'`) and automatically rejecting all competing pending offers on that listing.
+- **Admin Moderation Console:** Paginated user discovery (`GET /api/auth/users`), account activation/deactivation with self-lockout protection (`PATCH /api/auth/users/:id/status`), and fraudulent listing removal (`PUT /api/listings/:id`).
+- **Security & Operational Hardening:** Helmet security headers, strict `CLIENT_URL` CORS allowlist, `100kb` JSON body cap, per-route authentication rate limiting (`20` failed attempts / `15` min), fail-fast `JWT_SECRET` startup check, centralized error normalization, atomic partial unique index for duplicate pending offers, and isolated test database safety guards.
 
 ### Future Possibilities (Not Currently Implemented)
-* Online escrow / payment gateway integration (e.g., JazzCash, EasyPaisa, Stripe).
-* Real-time WebSocket chat or push notifications.
-* Cloud image upload / gallery storage (e.g., Cloudinary or S3).
-* Seller rating, review, and verified-delivery reputation system.
-* Multi-region Redis-backed rate limiting and MongoDB replica-set multi-document transactions.
+- Online escrow / payment gateway integration (e.g., JazzCash, EasyPaisa, Stripe).
+- Real-time WebSocket chat or push notifications.
+- Cloud image upload / gallery storage (e.g., Cloudinary or S3).
+- Seller rating, review, and verified-delivery reputation system.
+- Multi-region Redis-backed rate limiting and MongoDB replica-set multi-document transactions.
 
 ---
 
@@ -77,7 +77,7 @@ React + Vite SPA (localhost:5173)
 Express.js REST API (localhost:5000)
   ├── Global Middleware: Helmet -> CORS -> JSON (100kb) -> Request Logger
   ├── Route Layer:       authRoutes | listingRoutes | buildRoutes | offerRoutes
-  ├── Route Middleware:  authRateLimiter -> verifyJWT -> authorizeRoles -> ownership -> validateSpecs
+  ├── Route Middleware:  rateLimiter -> verifyJWT -> authorizeRoles -> ownership -> validateSpecs
   ├── Controller Layer:  Thin HTTP request/response adapters wrapped in asyncHandler
   ├── Service Layer:     Business logic (auth, listings, builds, compatibilityEngine, offers)
   ├── Model Layer:       Mongoose schemas & indexes (User, Listing, SavedBuild, Offer)
@@ -86,8 +86,8 @@ Express.js REST API (localhost:5000)
 MongoDB (rigmarket / rigmarket_test)
 ```
 
-* **Backend as Single Source of Truth:** All compatibility math, wattage calculations, bottleneck rules, role checks, ownership checks, and offer state transitions execute exclusively on the backend. Frontend guards only shape navigation and UX.
-* **Standard Error Contract:** Every error response conforms to `{ "success": false, "message": "...", "errors": [...] }`.
+- **Backend as Single Source of Truth:** All compatibility math, wattage calculations, bottleneck rules, role checks, ownership checks, and offer state transitions execute exclusively on the backend. Frontend guards only shape navigation and UX.
+- **Standard Error Contract:** Every error response conforms to `{ "success": false, "message": "...", "errors": [...] }`.
 
 ---
 
@@ -210,11 +210,11 @@ Implemented as a pure, deterministic module in `server/src/services/compatibilit
 1. **Rule 1 — CPU–Motherboard Socket Compatibility:** Compares normalized uppercase `cpu.specs.socket` against `motherboard.specs.socket`. A mismatch (e.g., `AM4` vs `AM5`) or missing socket raises a **critical issue** (`isCompatible: false`).
 2. **Rule 2 — RAM–Motherboard Memory Generation:** Compares `ram.specs.memoryType` against `motherboard.specs.memoryType` (restricted to system memory `DDR4` or `DDR5`; GPU `GDDR6`/`GDDR6X` is ignored). A mismatch raises a **critical issue** (`isCompatible: false`).
 3. **Rule 3 — Power Supply Wattage & Headroom:**
-   * $\text{Estimated System Wattage} = \text{CPU TDP} + \text{GPU TDP} + 100\text{W (base system overhead)}$
-   * $\text{Recommended PSU Wattage} = \max\left(450,\ \lceil \text{Estimated Wattage} \times 1.25 \rceil\right)$
-   * If `PSU wattage < Estimated Wattage` → **Critical issue** (`isCompatible: false`).
-   * If `Estimated Wattage <= PSU wattage < Recommended PSU Wattage` → **Non-blocking warning** (*Tight PSU headroom*; build remains compatible).
-   * If no PSU is selected → **Warning** recommending the minimum wattage.
+   - $\text{Estimated System Wattage} = \text{CPU TDP} + \text{GPU TDP} + 100\text{W (base system overhead)}$
+   - $\text{Recommended PSU Wattage} = \max\left(450,\ \lceil \text{Estimated Wattage} \times 1.25 \rceil\right)$
+   - If `PSU wattage < Estimated Wattage` → **Critical issue** (`isCompatible: false`).
+   - If `Estimated Wattage <= PSU wattage < Recommended PSU Wattage` → **Non-blocking warning** (*Tight PSU headroom*; build remains compatible).
+   - If no PSU is selected → **Warning** recommending the minimum wattage.
 4. **Rule 4 — CPU–GPU Bottleneck Estimation:** Evaluates relative performance balance (detailed below).
 
 A build is marked `isCompatible: true` if and only if `issues.length === 0`. Warnings (such as missing GPU/PSU or tight PSU headroom) inform the user without falsely marking valid builds incompatible.
@@ -240,26 +240,26 @@ $$\Delta = \left\vert{}\text{CPU Score} - \text{GPU Score}\right\vert{}$$
 
 ## 12. Authentication and RBAC
 
-* **Password Security:** Passwords require at least 8 characters and are hashed with `bcrypt` (`10` salt rounds). `passwordHash` has `select: false` on the Mongoose schema and is explicitly stripped in `User.toJSON` and `sanitizeUser()`.
-* **JWT Verification (`verifyJWT`):** Extracts `Authorization: Bearer <token>`, verifies signature and expiry with `process.env.JWT_SECRET`, and queries MongoDB for the user's current `_id`, `role`, and `isActive` flag. Forged JWT role claims are ignored, and deactivated accounts (`isActive: false`) immediately receive `401 Unauthorized` on every protected endpoint.
-* **Role-Based Access Control (`authorizeRoles`):**
-  * **Guest:** Browse/filter listings, view listing details, run public build compatibility checks (`/api/builds/validate`), register/login.
-  * **Buyer:** All guest actions + save/manage builds + submit/withdraw offers + view accepted seller contact info.
-  * **Seller:** All buyer actions + create/edit/soft-delete own hardware listings + accept/reject received offers.
-  * **Admin:** All actions + edit/moderate any listing (`checkListingOwnershipOrAdmin` override) + list users and activate/deactivate accounts (`GET /api/auth/users`, `PATCH /api/auth/users/:id/status`).
+- **Password Security:** Passwords require at least 8 characters and are hashed with `bcrypt` (`10` salt rounds). `passwordHash` has `select: false` on the Mongoose schema and is explicitly stripped in `User.toJSON` and `sanitizeUser()`.
+- **JWT Verification (`verifyJWT`):** Extracts `Authorization: Bearer <token>`, verifies signature and expiry with `process.env.JWT_SECRET`, and queries MongoDB for the user's current `_id`, `role`, and `isActive` flag. Forged JWT role claims are ignored, and deactivated accounts (`isActive: false`) immediately receive `401 Unauthorized` on every protected endpoint.
+- **Role-Based Access Control (`authorizeRoles`):**
+  - **Guest:** Browse/filter listings, view listing details, run public build compatibility checks (`/api/builds/validate`), register/login.
+  - **Buyer:** All guest actions + save/manage builds + submit/withdraw offers + view accepted seller contact info.
+  - **Seller:** All buyer actions + create/edit/soft-delete own hardware listings + accept/reject received offers.
+  - **Admin:** All actions + edit/moderate any listing (`checkListingOwnershipOrAdmin` override) + list users and activate/deactivate accounts (`GET /api/auth/users`, `PATCH /api/auth/users/:id/status`).
 
 ---
 
 ## 13. Installation Instructions
 
 ### Prerequisites
-* **Node.js:** v18+ (v20+ recommended)
-* **MongoDB:** Local MongoDB Community Server (`mongod` running on `127.0.0.1:27017`) or MongoDB Atlas URI
-* **npm:** Included with Node.js
+- **Node.js:** v20.10+ (required for `node --test --test-concurrency=1`)
+- **MongoDB:** Local MongoDB Community Server (`mongod` running on `127.0.0.1:27017`) or MongoDB Atlas URI
+- **npm:** Included with Node.js
 
 ### Clone & Install Dependencies
 ```bash
-git clone https://github.com/IrtazaWaseem/rigmarket.git
+git clone [https://github.com/IrtazaWaseem/rigmarket.git](https://github.com/IrtazaWaseem/rigmarket.git)
 cd rigmarket
 
 # Install backend dependencies
@@ -316,10 +316,10 @@ npm run seed
 ```
 
 The seed script is **idempotent** (safe to run repeatedly without duplicating accounts, listings, or offers) and refuses to run in production or against a test database. It seeds:
-* **7 users:** 1 Admin, 3 Sellers (`Islamabad`, `Lahore`, `Karachi`), 3 Buyers (`Islamabad`, `Rawalpindi`, `Lahore`)
-* **20 available listings:** 4 CPUs (AM4/AM5), 4 GPUs, 3 Motherboards (DDR4/DDR5), 3 RAM kits (DDR4/DDR5), 4 PSUs (350W–850W), 2 Storage drives
-* **4 pending offers** (including 3 competing offers on the `Zotac GeForce RTX 3080 10GB Trinity OC`)
-* **1 saved build** (`Balanced 1440p AM5 Rig (Demo)`)
+- **7 users:** 1 Admin, 3 Sellers (`Islamabad`, `Lahore`, `Karachi`), 3 Buyers (`Islamabad`, `Rawalpindi`, `Lahore`)
+- **20 available listings:** 4 CPUs (AM4/AM5), 4 GPUs, 3 Motherboards (DDR4/DDR5), 3 RAM kits (DDR4/DDR5), 4 PSUs (350W–850W), 2 Storage drives
+- **4 pending offers** (including 3 competing offers on the `Zotac GeForce RTX 3080 10GB Trinity OC`)
+- **1 saved build** (`Balanced 1440p AM5 Rig (Demo)`)
 
 ---
 
@@ -329,8 +329,8 @@ The seed script is **idempotent** (safe to run repeatedly without duplicating ac
 cd client
 npm run dev
 ```
-* Development URL: `http://localhost:5173`
-* Production build verification: `npm run build` (outputs to `client/dist/`)
+- Development URL: `http://localhost:5173` (enforced via `strictPort: true`)
+- Production build verification: `npm run build` (outputs to `client/dist/`)
 
 ---
 
@@ -345,8 +345,8 @@ npm run dev
 # Production mode
 npm start
 ```
-* API URL: `http://localhost:5000`
-* Health Check: `http://localhost:5000/api/health`
+- API URL: `http://localhost:5000`
+- Health Check: `http://localhost:5000/api/health`
 
 ---
 
@@ -365,11 +365,36 @@ npm run build
 ```
 
 Test coverage includes:
-* `foundation.test.js` (11) — Health check, CORS, Helmet, JSON limits, central error handler
-* `models.test.js` (11) — All 4 schemas, enums, validators, indexes, populate
-* `authMiddleware.test.js` (15) — JWT verification, inactive/forged tokens, RBAC, ownership
-* `authRoutes.test.js` (6) — Register, login, `/me`, rate limiting
-* `listingRoutes.test.js` (5) — CRUD, category specs, search/city filters, soft delete
-* `compatibilityEngine.test.js` (21) — All 4 compatibility rules, boundaries, partial & malformed inputs
-* `buildRoutes.test.js` (13) — Public validation, saved build lifecycle, ownership & conflict checks
-* `offersAndAdmin.
+- `foundation.test.js` (11) — Health check, CORS, Helmet, JSON limits, central error handler
+- `models.test.js` (11) — All 4 schemas, enums, validators, indexes, populate
+- `authMiddleware.test.js` (15) — JWT verification, inactive/forged tokens, RBAC, ownership
+- `authRoutes.test.js` (6) — Register, login, `/me`, rate limiting
+- `listingRoutes.test.js` (5) — CRUD, category specs, search/city filters, soft delete
+- `compatibilityEngine.test.js` (21) — All 4 compatibility rules, boundaries, partial & malformed inputs
+- `buildRoutes.test.js` (13) — Public validation, saved build lifecycle, ownership & conflict checks
+- `offersAndAdmin.test.js` (8) — Offer lifecycle, concurrent accept guards, admin moderation
+- `e2eJourney.test.js` (7) — Complete 7-scenario end-to-end user journeys
+- `testDb.test.js` (3) — Isolated test DB safety guards
+
+A ready-to-import Postman collection is also included at `server/postman/RigMarket.postman_collection.json`.
+
+---
+
+## 19. Known Limitations
+
+1. **Standalone MongoDB Concurrency:** Local standalone `mongod` does not support multi-document ACID transactions. Offer acceptance uses a single-document atomic conditional update (`Listing.status: 'available' -> 'reserved'`) combined with explicit compensating rollbacks on downstream failure, plus a partial unique index to block duplicate pending offers.
+2. **Offline Payment Model:** RigMarket coordinates price negotiation and phone-number exchange after acceptance, but actual payment and hardware handover occur offline between buyer and seller (no escrow or dispute settlement).
+3. **In-Memory Rate Limiting:** `express-rate-limit` stores counters in Node.js memory (sufficient for single-instance deployment; multi-instance horizontal scaling would require a shared Redis store).
+4. **No WebSockets / Real-Time Push:** Offer and listing status changes refresh on user action or navigation rather than real-time push notifications.
+5. **No Frontend Automated Test Runner:** Backend verification has 100 automated tests, while frontend verification currently relies on Vite production builds and manual role-based E2E testing.
+6. **Admin Moderation Queue Scope:** `ListingModerationPage` queries `GET /api/listings` (currently `available` listings) so already-reserved or sold items are not displayed in the moderation queue.
+
+---
+
+## 20. Team Contribution Breakdown
+
+| Team Member | Primary Responsibilities |
+| :--- | :--- |
+| **Muhammad Irtaza Waseem (`FA24-BAI-038`)** | System architecture, Express foundation & security middleware, Mongoose schemas, Compatibility Engine & Saved Builds API, React PC Build Assembler, Offers/Admin integration, seed & E2E test suites |
+| **Team Member 2 (`[Name — Reg #]`)** | Authentication & RBAC APIs (`authRoutes`, `authService`, JWT/bcrypt), Marketplace Listing CRUD & multi-parameter search/city filtering, React Auth & Marketplace UI |
+| **Team Member 3 (`[Name — Reg #]`)** | Offer negotiation lifecycle & concurrency handling, Admin moderation APIs & UI (`UserManagementPage`, `ListingModerationPage`), Postman collection & end-to-end QA testing |

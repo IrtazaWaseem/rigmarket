@@ -1,4 +1,11 @@
-export default function Pagination({ page, totalPages, count, limit, onPageChange }) {
+export default function Pagination({
+  page,
+  totalPages,
+  count,
+  limit,
+  onPageChange,
+  itemLabel = 'listings'
+}) {
   if (!totalPages || totalPages <= 1) {
     return null;
   }
@@ -18,17 +25,7 @@ export default function Pagination({ page, totalPages, count, limit, onPageChang
 
   return (
     <nav
-      aria-label="Marketplace pagination"
-      className="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 mt-4 pt-3 border-top"
-    >
-      <div className="small text-secondary">
-        Showing <strong className="text-dark">{startItem}</strong>&ndash;
-        <strong className="text-dark">{endItem}</strong> of{' '}
-        <strong className="text-dark">{count}</strong> listings
-      </div>
-
-      <ul className="pagination pagination-sm mb-0">
-        <li className={`page-item ${page <= 1 ? 'disabled' : ''}`}>
+      aria-label={`${itemLabel} pagination`} className="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 mt-4 pt-3 border-top" > <div className="small text-secondary"> Showing <strong className="text-dark">{startItem}</strong>&ndash; <strong className="text-dark">{endItem}</strong> of{' '} <strong className="text-dark">{count}</strong> {itemLabel} </div>  <ul className="pagination pagination-sm mb-0"> <li className={`page-item ${page <= 1 ? 'disabled' : ''}`}>
           <button
             type="button"
             className="page-link"
@@ -42,20 +39,7 @@ export default function Pagination({ page, totalPages, count, limit, onPageChang
         {getVisiblePages().map((pageNum) => (
           <li
             key={pageNum}
-            className={`page-item ${pageNum === page ? 'active' : ''}`}
-          >
-            <button
-              type="button"
-              className="page-link"
-              onClick={() => onPageChange(pageNum)}
-              aria-current={pageNum === page ? 'page' : undefined}
-            >
-              {pageNum}
-            </button>
-          </li>
-        ))}
-
-        <li className={`page-item ${page >= totalPages ? 'disabled' : ''}`}>
+            className={`page-item ${pageNum === page ? 'active' : ''}`} > <button type="button" className="page-link" onClick={() => onPageChange(pageNum)} aria-current={pageNum === page ? 'page' : undefined} > {pageNum} </button> </li> ))}  <li className={`page-item ${page >= totalPages ? 'disabled' : ''}`}>
           <button
             type="button"
             className="page-link"
